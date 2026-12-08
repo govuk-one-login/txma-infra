@@ -1,40 +1,33 @@
 version: 2
+
+# Multi-ecosystem groups: all ecosystems below that reference this group are
+# combined into a single weekly PR containing every update.
+multi-ecosystem-groups:
+  all-deps:
+    schedule:
+      interval: weekly
+    target-branch: main
+    labels:
+      - direct-dependency-update
+      - dependencies
+    commit-message:
+      prefix: BAU
+
 updates:
-  - package-ecosystem: 'npm'
+  - package-ecosystem: npm
     directories:
       - '/'
       - 'infrastructure/dev-tools/'
       - 'infrastructure/audit-test-tools/'
-    schedule:
-      interval: weekly
+    patterns:
+      - '*'
+    multi-ecosystem-group: all-deps
     ignore:
       - dependency-name: 'typescript'
         versions: ['>=7']
-    groups:
-      dev-deps:
-        dependency-type: development
-      prod-deps:
-        dependency-type: production
-    target-branch: main
-    labels:
-      - direct-dependency-update
-      - dependencies
-      - javascript
-    commit-message:
-      prefix: BAU
 
-  - package-ecosystem: 'github-actions'
+  - package-ecosystem: github-actions
     directory: '/'
-    schedule:
-      interval: weekly
-    groups:
-      actions-deps:
-        patterns:
-          - '*'
-    target-branch: main
-    labels:
-      - direct-dependency-update
-      - dependencies
-      - github_actions
-    commit-message:
-      prefix: BAU
+    patterns:
+      - '*'
+    multi-ecosystem-group: all-deps
