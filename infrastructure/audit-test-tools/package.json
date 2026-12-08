@@ -11,11 +11,11 @@
     "test:cov": "vitest run --coverage"
   },
   "dependencies": {
-    "@aws-lambda-powertools/logger": "^2.36.0",
-    "@aws-sdk/client-cloudformation": "3.1175.0",
-    "@aws-sdk/client-s3": "^3.1175.0",
-    "@aws-sdk/client-sqs": "3.1175.0",
-    "axios": "1.21.1"
+    "@aws-lambda-powertools/logger": "^2.37.0",
+    "@aws-sdk/client-cloudformation": "3.1184.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/client-sqs": "3.1184.0",
+    "axios": "1.22.0"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.164",
