@@ -20,6 +20,8 @@ Parameters:
 Conditions:
   UsePermissionsBoundary: !Not [!Equals [!Ref PermissionsBoundary, none]]
   TestEnvironment: !Equals [!Ref Environment, build]
+  IsBuildOrStaging:
+    !Or [!Equals [!Ref Environment, build], !Equals [!Ref Environment, staging]]
   DevEnvironment: !Equals [!Ref Environment, dev]
   CslsS3Logs:
     !Or [
@@ -107,6 +109,27 @@ Resources:
             Action:
               - kms:Decrypt
             Resource: '*'
+          # Lets the pipeline test role read and write tables encrypted with this
+          # key (e.g. the rp-events pairwise mapping table) from the
+          # deployed-environment tests in txma-rp-events, without going through
+          # the dev-tools helper Lambdas. Limited to use through DynamoDB;
+          # kms:Decrypt alone is what the application roles need for the same
+          # reads and writes.
+          - !If
+            - IsBuildOrStaging
+            - Sid: Allow Codepipeline test role to use the key through DynamoDB
+              Effect: Allow
+              Principal:
+                AWS: '*'
+              Action:
+                - kms:Decrypt
+              Resource: '*'
+              Condition:
+                ArnLike:
+                  aws:PrincipalArn: !Sub 'arn:aws:iam::${AWS::AccountId}:role/*pipeline-TestRole*'
+                StringEquals:
+                  kms:ViaService: !Sub 'dynamodb.${AWS::Region}.amazonaws.com'
+            - !Ref AWS::NoValue
 
   DatabaseKmsKeyAlias:
     Type: AWS::KMS::Alias
@@ -182,6 +205,24 @@ Resources:
             Action:
               - kms:Decrypt
             Resource: '*'
+          # Lambda only returns a function's environment variables to callers that
+          # can decrypt them, which the deployed-environment tests in
+          # txma-rp-events rely on. Limited to use through Lambda.
+          - !If
+            - IsBuildOrStaging
+            - Sid: Allow Codepipeline test role to read function environment variables
+              Effect: Allow
+              Principal:
+                AWS: '*'
+              Action:
+                - kms:Decrypt
+              Resource: '*'
+              Condition:
+                ArnLike:
+                  aws:PrincipalArn: !Sub 'arn:aws:iam::${AWS::AccountId}:role/*pipeline-TestRole*'
+                StringEquals:
+                  kms:ViaService: !Sub 'lambda.${AWS::Region}.amazonaws.com'
+            - !Ref AWS::NoValue
 
   LambdaKmsKeyAlias:
     Type: AWS::KMS::Alias
