@@ -10,7 +10,9 @@ export const ERROR_CODES = {
   DT009: 'DT009', // Handler failed - write zipped string to S3
   DT010: 'DT010', // Handler failed - S3 operations
   DT011: 'DT011', // Unknown S3 command type
-  DT012: 'DT012' // No message ID returned from SQS
+  DT012: 'DT012', // No message ID returned from SQS
+  DT013: 'DT013', // Handler failed due to invalid parameters - Lambda operations
+  DT014: 'DT014' // Lambda operation not recognised
 } as const
 
 export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
