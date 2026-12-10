@@ -272,6 +272,47 @@ Resources:
       LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-sqs-operations'
       RetentionInDays: 30
 
+  LambdaOperationsFunction:
+    #checkov:skip=CKV_AWS_115:Defined in Globals
+    #checkov:skip=CKV_AWS_116:DLQ not required
+    #checkov:skip=CKV_AWS_117:VPC not required
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeSigningConfigArn:
+        !If [UseCodeSigning, !Ref CodeSigningConfigArn, !Ref AWS::NoValue]
+      Handler: lambdaOperations.handler
+      FunctionName: !Sub ${AWS::StackName}-lambda-operations
+      KmsKeyArn: '{{resolve:ssm:LambdaKmsKeyArn}}'
+      Policies:
+        - Statement:
+            # Lambda only returns decrypted environment variables from
+            # GetFunctionConfiguration when the caller can decrypt them
+            - Sid: DecryptLambdaEnvironment
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+              Resource:
+                - '{{resolve:ssm:LambdaKmsKeyArn}}'
+            # ListEventSourceMappings does not support resource-level permissions
+            - Sid: ListEventSourceMappings
+              Effect: Allow
+              Action:
+                - lambda:ListEventSourceMappings
+              Resource: '*'
+            - Sid: GetFunctionConfiguration
+              Effect: Allow
+              Action:
+                - lambda:GetFunctionConfiguration
+              Resource:
+                - !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:*
+
+  LambdaOperationsLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      KmsKeyId: '{{resolve:ssm:LogsKmsKeyArn}}'
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-lambda-operations'
+      RetentionInDays: 30
+
   ##############################
   # CopyS3FileFunction START   #
   ##############################
@@ -711,6 +752,13 @@ Resources:
       Name: /tests/SqsOperationsFunctionName
       Type: String
       Value: !Ref SqsOperationsFunction
+
+  LambdaOperationsFunctionNameParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /tests/LambdaOperationsFunctionName
+      Type: String
+      Value: !Ref LambdaOperationsFunction
 
   ReadS3FileToStringFunctionNameParameter:
     Type: AWS::SSM::Parameter

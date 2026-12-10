@@ -102,6 +102,8 @@ All Lambda functions use structured error logging with assigned error codes to a
 | `DT010` | Handler failed — S3 operations             | `S3Operations`          |
 | `DT011` | Unknown S3 command type                    | `S3Operations`          |
 | `DT012` | No message ID returned from SQS            | `sqsOperations`         |
+| `DT013` | Handler failed due to invalid parameters   | `lambdaOperations`      |
+| `DT014` | Lambda operation not recognised            | `lambdaOperations`      |
 
 Error codes are defined in [`infrastructure/dev-tools/src/utils/errorCodes.ts`](infrastructure/dev-tools/src/utils/errorCodes.ts).
 
